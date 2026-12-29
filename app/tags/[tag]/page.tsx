@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { PageHeader } from "@/components/PageHeader";
+import { PostList } from "@/components/PostList";
+import styles from "@/app/tags/tags.module.css";
+import { createPageMetadata } from "@/lib/metadata";
+import {
+  findTagFromParam,
+  getAllTags,
+  getPostPreviews,
+  getPostsByTag,
+} from "@/lib/posts";
+import { tagHref } from "@/lib/site";
+
+type TagPageProps = {
+  params: Promise<{ tag: string }>;
+};
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getAllTags().map((tag) => ({ tag: tag.name }));
+}
+
+export async function generateMetadata({
+  params,
+}: TagPageProps): Promise<Metadata> {
+  const { tag: tagParam } = await params;
+  const tag = findTagFromParam(tagParam);
+
+  if (!tag) {
+    return { title: "标签未找到" };
+  }
+
+  return createPageMetadata({
+    title: `标签：${tag}`,
+    description: `所有标记为「${tag}」的文章。`,
+    path: tagHref(tag),
+  });
+}
+
+export default async function TagPage({ params }: TagPageProps) {
+  const { tag: tagParam } = await params;
+  const tag = findTagFromParam(tagParam);
+
+  if (!tag) {
+    notFound();
+  }
+
+  const posts = getPostsByTag(tag);
+
+  return (
+    <div className="container">
+      <div className="page-narrow">
+        <PageHeader
+          back={{ href: "/tags/", label: "全部标签" }}
+          title={
+            <>
+              <span className={styles.titleHash} aria-hidden="true">
+                #
+              </span>
+              {tag}
+            </>
+          }
+          meta={`共 ${posts.length} 篇文章`}
+        />
+
+        <PostList posts={getPostPreviews(posts)} headingLevel={2} />
+      </div>
+    </div>
+  );
+}
