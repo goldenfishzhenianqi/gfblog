@@ -282,6 +282,18 @@ export function getPostBySlug(slug: string): Post | undefined {
   return getAllPosts().find((post) => post.slug === slug);
 }
 
+export function findPostFromParam(value: string): Post | undefined {
+  let decoded = value;
+
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    // Keep the raw segment if it is not valid percent-encoding.
+  }
+
+  return getPostBySlug(value) ?? getPostBySlug(decoded);
+}
+
 export function getPostPreviews(posts: Post[] = getAllPosts()): PostPreview[] {
   return posts.map(({ slug, title, description, date, tags, readingMinutes }) => ({
     slug,

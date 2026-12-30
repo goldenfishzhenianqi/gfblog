@@ -8,7 +8,7 @@ import { ReadingProgress } from "@/components/ReadingProgress";
 import { TableOfContents } from "@/components/TableOfContents";
 import styles from "@/app/posts/[slug]/page.module.css";
 import { formatDate, formatReadingTime, getDateParts } from "@/lib/format";
-import { getAllPosts, getPostBySlug } from "@/lib/posts";
+import { findPostFromParam, getAllPosts } from "@/lib/posts";
 import { absoluteUrl, postHref, siteConfig, tagHref } from "@/lib/site";
 
 type PostPageProps = {
@@ -18,14 +18,30 @@ type PostPageProps = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const params = getAllPosts().map((post) => ({ slug: post.slug }));
+
+  if (process.env.NODE_ENV === "production") {
+    return params;
+  }
+
+  // Dev-only workaround for https://github.com/vercel/next.js/issues/92192:
+  // with `output: "export"`, the dev server compares the browser's
+  // percent-encoded pathname against the raw values returned here, so
+  // non-ASCII slugs (e.g. Chinese filenames) fail with "missing param".
+  // Also returning the encoded duplicates lets dev navigation match.
+  // They must not be returned at build time, or the export would
+  // double-encode the generated file paths.
+  return [
+    ...params,
+    ...params.map(({ slug }) => ({ slug: encodeURIComponent(slug) })),
+  ];
 }
 
 export async function generateMetadata({
   params,
 }: PostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = findPostFromParam(slug);
 
   if (!post) {
     return { title: "文章未找到" };
@@ -61,7 +77,7 @@ export async function generateMetadata({
 
 export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = findPostFromParam(slug);
 
   if (!post) {
     notFound();

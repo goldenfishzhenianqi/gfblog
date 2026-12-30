@@ -20,7 +20,23 @@ type TagPageProps = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllTags().map((tag) => ({ tag: tag.name }));
+  const params = getAllTags().map((tag) => ({ tag: tag.name }));
+
+  if (process.env.NODE_ENV === "production") {
+    return params;
+  }
+
+  // Dev-only workaround for https://github.com/vercel/next.js/issues/92192:
+  // with `output: "export"`, the dev server compares the browser's
+  // percent-encoded pathname against the raw values returned here, so
+  // non-ASCII tag names (e.g. Chinese) fail with "missing param".
+  // Also returning the encoded duplicates lets dev navigation match.
+  // They must not be returned at build time, or the export would
+  // double-encode the generated file paths.
+  return [
+    ...params,
+    ...params.map(({ tag }) => ({ tag: encodeURIComponent(tag) })),
+  ];
 }
 
 export async function generateMetadata({
