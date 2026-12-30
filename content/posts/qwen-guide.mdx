@@ -1,0 +1,119 @@
+---
+title: "什么是 Qwen？阿里巴巴 AI 模型家族指南"
+description: "阿里巴巴的 Qwen 家族驱动着从口袋大小的聊天机器人到万亿参数 AI 智能体的一切。本文介绍它是如何超越 Meta Llama 的、其模型的工作原理，以及你现在应该用哪个。"
+date: "2026-12-30"
+tags: ["转载", "AI"]
+draft: false
+---
+
+> **要点**
+>
+> - Qwen 是阿里巴巴的语言与多模态 AI 模型家族，其可下载模型衍生出的变体数量已经超过 Meta 的 Llama。
+> - Qwen4-Max 是闭源旗舰；Qwen3.8 提供可下载模型，从 270 亿参数的桌面级型号，到 2.4 万亿参数的重量级型号。
+> - 开发者可以在本地运行较小的 Qwen 模型，也可以通过 API 将智能体接入托管版本。
+
+几年前，想不按次付费搭建一个 AI 聊天机器人，Meta 的 Llama 是显而易见的起点。如今，这类项目越来越多地从 Qwen 开始——它出自中国科技巨头阿里巴巴。
+
+Qwen 是"通义千问"（Tongyi Qianwen）的缩写，2023 年作为大语言模型（LLM）问世。阿里巴巴提供类似 ChatGPT 的界面，名为 Qwen Studio，但它的大部分影响力来自开发者可以自行改造的可下载模型。
+
+[Hugging Face 2026 年夏季报告](https://huggingface.co/blog/state-of-open-models-summer-2026)显示，其平台上基于 Qwen 衍生的模型达 151,448 个，是 Llama 衍生模型的 4.7 倍，也是所有 Meta 模型家族衍生总数的 2.6 倍。Qwen 还以 GGUF 格式（本地 AI 用户常用）实现了 3960 万次月下载量，而 Llama 只有 750 万次。
+
+这些衍生模型包括微调版、合并版和压缩版。阿里巴巴得益于对多种硬件的广泛支持，而 Meta 在 2025 年发布表现令人失望的 Llama 4 之后，转向了闭源 AI 路线。
+
+Meta 于 2026 年 4 月推出闭源权重的 Muse Spark，随后在 10 月发布其前沿模型 [Muse Wonder](https://decrypt.co/380768)。Wonder 的 API 版本发布之初，在独立测试中落后于 Anthropic 的 Claude Opus 5.5；不过更大的 Wonder Full 表现颇具竞争力，Meta 随后也发布了一个[开放权重的 Muse Spark 变体](https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B)。
+
+Llama 失势并不意味着 Meta 完全放弃了可下载模型，但它目前确实落后于中国的模型。
+
+## Qwen 历代版本
+
+最初的 [Qwen-7B](https://qwen.ai/blog?from=research.research-list&id=ae71acc4c4af851cc0f815b3ae1720c79e51823d) 于 2023 年 8 月问世，2024 年初推出 Qwen1.5，同年 6 月推出 Qwen2。
+
+2024 年 9 月发布的 [Qwen 2.5](https://qwenlm.github.io/blog/qwen2.5/) 将产品线从 5 亿参数扩展到 720 亿参数，并配有专门的数学和代码模型；除 3B 和 72B 版本外，大多采用宽松的 Apache 2.0 许可证。（参数本质上就是决定 AI 模型能力的"旋钮"，参数越多，通常性能越好。）
+
+2025 年，QwQ-32B 引入了专门的推理模型；[Qwen 3](https://github.com/QwenLM/Qwen3) 则将思考模式和非思考模式整合进同一个模型家族。后者提供 0.6B 到 235B 的多种规格，后来的变体把两种模式分开，并推出了代码专用的 Qwen3-Coder、视觉专用的 Qwen3-VL 和主打效率的 Qwen3-Next。
+
+[Qwen 3.5](https://github.com/QwenLM/Qwen3.8) 于 2026 年 2 月推出，在核心模型中融合了视觉和语言理解能力。整个家族表现出色，随之而来的大量微调版基本上重塑了开源社区。Apache 许可的 Qwen3.6 系列以 27B 和 35B-A3B 两款可下载模型提升了编码和工具调用能力；托管的 Qwen 3.7 代则专注于更长的智能体工作流。
+
+8 月发布的 Qwen 3.8 带来了 27B 稠密模型和 Flash-Next，并首次推出了[可下载的 Max 级模型](https://decrypt.co/374906/alibaba-best-ai-model-qwen-free-claude-chatgpt)，参数规模高达 2.4 万亿。27B 模型采用 Apache 2.0 许可；Flash-Next 和 2.4T 模型则使用另行的、更严格的 Qwen 许可证。开放权重开放的是习得的参数，不一定是原始训练数据或完整的训练代码。
+
+2026 年 11 月 16 日，阿里巴巴发布 [Qwen 4-Max](https://decrypt.co/383395/alibaba-qwen-4-ma)：2.4 万亿参数，原生视觉能力，约 100 万 token 的上下文窗口（即单次会话可处理的信息量）。其权重并不开放，不过阿里巴巴承诺将推出更小的可下载 Qwen 4 模型。
+
+## Qwen 有什么不同？
+
+参数是训练过程中习得的数值。稠密模型处理每个 token 时基本动用整个网络；而混合专家（MoE）模型则将 token 路由到一部分专门网络。
+
+Qwen 3.8-Max 每个 token 激活其 2.4 万亿参数中的 950 亿；Qwen 4-Max 则降到 710 亿。这减少了计算量，但自托管的 MoE 模型仍需要访问整个模型的全部权重，而不只是激活的那部分。
+
+Qwen 3.5 引入了混合注意力机制：既用一些层维护对先前信息的紧凑运行表示，又保留能够直接回看早期 token 的常规注意力层。图文联合训练还让模型无需依赖单独训练的语言模型，就能解读截图和文档。
+
+[Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) 预览了 Qwen 4 时代的架构变化，包括稀疏注意力，以及一个 510 亿参数的 n-gram 嵌入表，存储短 token 序列的习得表示。其主网络拥有 1250 亿参数，但只激活 60 亿，这一设计旨在降低推理阶段（即训练好的模型生成答案的过程）的计算量。
+
+## 闭源模型表现如何？
+
+Qwen 4-Max 是阿里巴巴面向高要求推理和智能体任务的旗舰。它接收文本、图像和视频输入，输出文本；通过 Qwen Cloud 使用，价格为每百万输入 token 1.50 美元、每百万输出 token 4.50 美元，上一代旗舰则分别为 2 美元和 6 美元。
+
+[Artificial Analysis](https://artificialanalysis.ai/models/qwen4-max) 在发布时给 Qwen 4-Max 的智能指数打出 43 分——这是综合编码、推理和知识任务测试得出的合成分数；Qwen 3.8-Max 为 34 分，Kimi K3.1 Pro 为 46 分。其每项评估任务实测成本为 3.27 美元，低于 Qwen 3.8-Max 的 10.02 美元。
+
+在 SWE-bench Pro（衡量软件工程能力的基准，计算仓库问题通过测试解决的百分比）上，阿里巴巴报告 [Qwen 3.8-27B](https://huggingface.co/Qwen/Qwen3.8-Flash-Next-FP8) 得分为 61.7%，Flash-Next 为 62.5%。此前发布的 [Max 模型](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B?library=transformers)得分为 67.7%，相比之下 Claude Fable 5 为 80%——不过各方使用的智能体测试框架不同，限制了可比性。
+
+托管应用方面，Qwen 3.7-Plus 提供了一个折中选择；Qwen 3.8-Flash 则主打速度和更低的成本。Qwen 3.8-Flash 是 [Flash-Next 的托管版本](https://huggingface.co/Qwen/Qwen3.8-Flash-Next?inference_api=true&inference_provider=featherless-ai)，默认上下文更长，并内置了工具。
+
+## 本地运行该选哪个 Qwen 模型？
+
+量化是一种以较低精度存储权重以节省内存的技术——就像为了省空间看 720p 电影，而不是下载 4K 视频。在 4 位量化下，模型大约每 10 亿参数需要 0.5 GB 内存，不含运行时和上下文开销。
+
+以下是 4 位量化、中等上下文长度下的估算内存目标，并非官方最低要求。CPU 内存或 Apple Silicon 的统一内存可以替代 GPU 显存，通常以速度为代价。
+
+- **0.8B / 2B Qwen 3.5**——2–4 GB 可用内存：基础分类、信息抽取和轻量级离线助手，可在智能手机上运行。
+- **4B / 9B Qwen 3.5**——4–8 GB / 8–12 GB：笔记本电脑或入门级 GPU 上的日常对话、摘要和简单编码。
+- **27B Qwen 3.6 / 3.8 与 35B-A3B Qwen3.5 / 3.6**——20–24 GB / 24–32 GB：严肃的本地编码和智能体任务。追求能力选 3.8-27B，在合适硬件上追求更快的生成速度选 35B-A3B。
+- **122B-A10B Qwen 3.5 / Flash-Next**——约 80–96 GB / 110–128 GB 或更多：更大的智能体以及工作站或服务器负载。Flash-Next 额外的嵌入使其存储占用比 125B 主网络所暗示的更大。
+- **397B-A17B Qwen 3.5 / 2.4T-A95B Qwen3.8**——约 240 GB 或更多 / 仅 4 位权重就超过 1.2 TB：面向多 GPU 服务器，而非普通 PC。
+
+Qwen 4-Max 不需要本地 GPU，因为它是托管服务。
+
+## 语言模型之外：图像、音频与更多
+
+Qwen 家族除了文本生成器，还有很多成员。
+
+Qwen-Image 是阿里巴巴的生成式图像家族。可下载的 [Qwen Image 2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) 融合了图像生成和编辑（包括透明图像），其视觉生成组件有 70 亿参数；Turbo 变体则减少了生成步数。托管的 Qwen Image 3.0 和 3.0 Pro 面向更复杂的版式和文字渲染，最初发布的 [3.0](https://decrypt.co/374084/alibaba-qwen) 不提供可下载权重。
+
+Qwen 3-VL 及更新一代的视觉语言模型负责"读图"而非生成图像。Qwen 3-Omni 融合了文本、图像、音频和视频输入与语音生成；Qwen 3.8-Omni-Flash 和 [Qwen Audio 3.1-Live](https://docs.qwencloud.com/changelog/models) 则提供托管的多模态和实时语音接口。
+
+可下载的 [Qwen 3-ASR](https://huggingface.co/models?author=Qwen&sort=modified) 模型负责语音转写，Qwen 3-TTS 负责语音合成，Qwen 3-Embedding 和 Qwen 3-Reranker 则帮助在文档中检索相关信息。阿里巴巴还开发了独立的视频生成模型家族 Wan。Qwen 的 [Deep Research 服务](https://decrypt.co/345517/alibabas-qwen-deep-research-live-webpages-podcasts-seconds?amp=1)把多个专用模型整合成了单一体验。
+
+## 哪些 Qwen 微调版值得一试？
+
+微调通过追加训练来让模型适配特定用途。DeepSeek 基于 Qwen 2.5 的 [R1-Distill-Qwen 模型](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B)（1.5B、7B、14B 和 32B），就是用大模型的推理输出训练小模型的典型例子。
+
+Nous Research 的 [Hermes 4 14B](https://huggingface.co/NousResearch/Hermes-4-14B-FP8) 在 Qwen 3 基础上适配了结构化输出和通用助手任务。针对 Qwen3.5-9B 和 Qwen3.6-35B-A3B，Jackrong 的 [Qwopus 变体](https://huggingface.co/Jackrong/Qwopus3.5-9B-v3)是社区提供的推理选项；Nous 的 [Arete-27B](https://huggingface.co/NousResearch/Arete-27B) 则改动了 Qwen3.8-27B 的对齐。没有一个微调版普遍优于其母模型，许多新微调版的独立评测仍然稀缺。
+
+对于 Flash-Next 和 2.4T 模型，建议从阿里巴巴的官方版本入手，而不是想当然地认为社区微调版更好。GGUF 和 FP8 转换属于量化，不是微调；而 Qwen 4-Max 这类闭源模型无法通过下载的权重进行独立微调。
+
+## 如何用 Qwen 驱动 AI 智能体
+
+本地使用时，[安装 Ollama](https://ollama.com/library/qwen3.8%3A27b)，然后在终端输入以下命令，即可下载并运行 Qwen 3.8-27B；内存有限的话，可以换成 `qwen3.5:9b` 等更小的模型：
+
+```bash
+ollama run qwen3.8:27b
+```
+
+让支持 [OpenAI 兼容 API](https://github.com/ollama/ollama/blob/main/docs/api/openai-compatibility.mdx) 的智能体连接到 `http://localhost:11434/v1`，将模型设为 `qwen3.8:27b`，并填入 `ollama` 之类的占位 API 密钥。LM Studio 和 llama.cpp 提供替代的本地服务；vLLM 和 SGLang 适合更大规模的 GPU 部署。
+
+云端使用时，创建 QwenCloud API 密钥，用[区域性的 OpenAI 兼容端点](https://docs.qwencloud.com/developer-guides/getting-started/regions)配置智能体。也可以订阅 Nous Research、Nvidia Nim 或 Open Router 等第三方提供商来接入模型，好处是可以随时切换到另一个 LLM，优化工作流。
+
+[Qwen Code](https://qwen.ai/) 是阿里巴巴的终端智能体，但 OpenCode 和 Claude Code 等兼容工具也可以通过受支持的配置使用 Qwen。智能体负责提供工具、执行操作并把结果反馈给模型；在允许它修改文件或访问敏感账户之前，先测试它的工具调用能力。
+
+本地推理免去了按 token 计费，模型处理也在你自己的硬件上进行。目前 Qwen 4-Max 仍是托管服务，公司尚未发布承诺过的更小的 Qwen 4 权重。
+
+## 结语
+
+Qwen 的崛起说明，一个模型的影响力并不一定取决于它在基准测试排行榜上的位置。通过发布开发者可以运行和修改的模型，阿里巴巴构建起了一个远超自家聊天机器人的生态。
+
+对大多数用户而言，选择归结为硬件、隐私和任务复杂度。较小的 Qwen 模型可以在本地处理日常工作；而要求更高的推理和智能体工作流，更大的托管模型更为合适。
+
+阿里巴巴的下一个考验，是能否在开放权重与闭源模型之间保持平衡。Qwen 的成功很大程度上归功于构建在它之上的社区；未来几代模型的可获取性，将决定它能否保住这一优势。
+
+---
+
+> 本文译自 Decrypt 的文章《[What Is Qwen? A Guide to Alibaba's AI Model Family](https://decrypt.co/resources/what-is-qwen-guide-alibaba-ai-model-family)》，作者 Jose Antonio Lanz。原文中的推广内容与相关文章推荐已略去。
